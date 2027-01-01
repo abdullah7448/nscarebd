@@ -23,3 +23,10 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Scripts (linked with ?v=...) and fonts never change under the same address: keep them in the browser for a year.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

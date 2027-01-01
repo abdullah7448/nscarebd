@@ -331,7 +331,7 @@
       marks.forEach(function (m) { if (pct >= m && !hit[m]) { hit[m] = true; ev('scroll', m, { percent: m }); } });
     }
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-    onScroll();
+    requestAnimationFrame(function () { setTimeout(onScroll, 0); }); // after the first paint: no forced layout while loading
 
     /* sections: the most visible one is "current"; time is counted while the tab is visible */
     var secs = document.querySelectorAll('[data-section]'), ratios = {}, seen = {}, times = {}, reported = {}, current = null;

@@ -9,16 +9,13 @@
 <meta name="theme-color" content="#14532D">
 @yield('head')
 @include('partials.gtm')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{{-- Fonts: Hind Siliguri (Bangla), Poppins (English headings / numbers), Inter (English text).
-     Fonts load without blocking the first paint (system font shows until they arrive). --}}
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-{{-- Hind Siliguri's "1" / "১" is hard to read at small sizes. This loads ONLY those two characters from Noto Sans Bengali,
-     and store.css lists Noto Sans Bengali first, so every other letter still comes from Hind Siliguri. --}}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&text=%E0%A7%A71&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="{{ asset('css/store.css') }}?v={{ filemtime(public_path('css/store.css')) }}">
+{{-- CSS is written into the page: no extra request before the first paint. Edit public/css/store.css as usual. --}}
+<style>{!! inline_css('css/store.css') !!}</style>
+@yield('styles')
+{{-- Fonts (self-hosted): Hind Siliguri (Bangla + English), Poppins (English headings / numbers), and Noto Sans Bengali for "1" / "১" only.
+     They load without blocking the first paint (system font shows until they arrive). --}}
+<link href="{{ asset('fonts/fonts.css') }}?v={{ filemtime(public_path('fonts/fonts.css')) }}" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="{{ asset('fonts/fonts.css') }}?v={{ filemtime(public_path('fonts/fonts.css')) }}" rel="stylesheet"></noscript>
 <link rel="icon" href="{{ asset(ltrim((string) setting('store.logo', 'images/hedaaya-logo.png'), '/')) }}">
 </head>
 <body>

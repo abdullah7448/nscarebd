@@ -18,7 +18,7 @@
   $waLink = $wa ? 'https://wa.me/'.$wa.'?text='.rawurlencode('Hello, order korte cai kivabe korbo?') : null;
   $messenger = (string) setting('store.messenger_url');
   $money = fn ($n) => '৳ '.number_format((float) $n, 2);
-  $logo = asset('images/hedaaya-logo.png');
+  $logo = asset('images/sm/hedaaya-logo-96.webp');
   $bsti = asset('images/certs/bsti-logo.svg');
   $bcsir = asset('images/certs/bcsir-logo.webp');
   // ── Hero video. Click-to-play facade: only the thumbnail loads until the visitor taps it.
@@ -26,6 +26,16 @@
   // ➕ OPTIONAL — CUSTOM HERO THUMBNAIL: save your own designed thumbnail as public/images/hero-video-thumb.webp
   //    (16:9, 1280×720, under ~80 KB). While that file does not exist, the YouTube thumbnail is used.
   $heroThumb = is_file(public_path('images/hero-video-thumb.webp')) ? asset('images/hero-video-thumb.webp') : null;
+
+  // Self-hosted copies of the YouTube thumbnails: public/images/yt/{video id}-480.webp (hero also -720 and -1280).
+  // A video without copies uses YouTube's own thumbnail, so changing a video ID needs nothing else.
+  $ytLocal = fn ($id, $w) => is_file(public_path("images/yt/{$id}-{$w}.webp")) ? asset("images/yt/{$id}-{$w}.webp") : null;
+  $heroSizes = '(min-width: 760px) 720px, calc(100vw - 36px)';
+  $heroSrc = $heroThumb ?: ($ytLocal($heroVid, 720) ?: 'https://i.ytimg.com/vi/'.$heroVid.'/hqdefault.jpg');
+  $heroSet = $heroThumb ? '' : ($ytLocal($heroVid, 720)
+    ? collect([480, 720, 1280])->filter(fn ($w) => $ytLocal($heroVid, $w))->map(fn ($w) => $ytLocal($heroVid, $w)." {$w}w")->implode(', ')
+    : "https://i.ytimg.com/vi/{$heroVid}/hqdefault.jpg 480w, https://i.ytimg.com/vi/{$heroVid}/maxresdefault.jpg 1280w");
+  $comboWidth = str_ends_with($img, '/images/hh/combo.webp') ? 800 : 0;
 
   // ── Customer video reviews (lower section). Same facade: thumbnails only, the player loads on click.
   $yt = ['lQCJ1CFmtpY', 'mPU4hhvIBnk', 'sN00O873pys', 'wdxkeq0lYmM', 'Q1_7VwlMXcQ', 'caxQchGIop4', 'DX5xse-KZA8', 'ezxMXv4qs2k'];
@@ -99,14 +109,13 @@
 <meta property="og:image" content="{{ $img }}">
 <meta property="product:price:amount" content="{{ $price }}">
 <meta property="product:price:currency" content="{{ setting('store.currency', 'BDT') }}">
-<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
 <link rel="dns-prefetch" href="https://www.youtube.com">
-@if($heroThumb)
-<link rel="preload" as="image" href="{{ $heroThumb }}" fetchpriority="high">
-@else
-<link rel="preload" as="image" href="https://i.ytimg.com/vi/{{ $heroVid }}/hqdefault.jpg" imagesrcset="https://i.ytimg.com/vi/{{ $heroVid }}/hqdefault.jpg 480w, https://i.ytimg.com/vi/{{ $heroVid }}/maxresdefault.jpg 1280w" imagesizes="(min-width: 760px) 720px, 100vw" fetchpriority="high">
-@endif
+<link rel="preload" as="image" href="{{ $heroSrc }}" @if($heroSet) imagesrcset="{{ $heroSet }}" imagesizes="{{ $heroSizes }}" @endif fetchpriority="high">
+@endsection
+
+@section('styles')
+<style>{!! hero_font_css() !!}</style>
 @endsection
 
 @section('body')
@@ -122,37 +131,7 @@
 
 <main>
 {{-- ── Hero ──────────────────────────────────────────────────── --}}
-<section data-section="hero" class="hero">
-  <div class="wrap narrow hero-col">
-    <div class="hero-top">
-      <p class="ht-h"><span class="hl">৩০ দিনের</span> মানি ব্যাক গ্যারান্টি!</p>
-      <p class="ht-sub">মাত্র ১৫ থেকে ৩০ দিনে <b class="hl">৯৮.২% ব্যবহারকারী</b> রেজাল্ট পেয়েছেন</p>
-    </div>
-    <div class="video-box">
-      <button type="button" class="yt yt-hero" data-yt="{{ $heroVid }}" data-title="Hero ভিডিও" aria-label="ভিডিও চালু করুন">
-        @if($heroThumb)
-        <img src="{{ $heroThumb }}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
-        @else
-        <img src="https://i.ytimg.com/vi/{{ $heroVid }}/hqdefault.jpg" srcset="https://i.ytimg.com/vi/{{ $heroVid }}/hqdefault.jpg 480w, https://i.ytimg.com/vi/{{ $heroVid }}/maxresdefault.jpg 1280w" sizes="(min-width: 760px) 720px, 100vw" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
-        @endif
-        <span class="play" aria-hidden="true"></span>
-      </button>
-    </div>
-    <a href="#certs" class="seal-row" aria-label="BCSIR & BSTI Certified — সার্টিফিকেট দেখুন">
-      <span class="medal"><span><img src="{{ $bcsir }}" alt="BCSIR logo" width="40" height="40"></span></span>
-      <span class="medal"><span><img src="{{ $bsti }}" alt="BSTI logo" width="40" height="28"></span></span>
-      <span class="seal-txt"><b>BCSIR &amp; BSTI</b><span class="ribbon">{!! $shield !!} CERTIFIED</span></span>
-    </a>
-    <p class="refund">উপকারে না আসলে <span class="hl">সম্পূর্ণ টাকা ফেরত!</span></p>
-    <div class="hero-copy">
-      <!-- <p class="narr">মলম, তেল, শ্যাম্পু, ঘরোয়া রেমেডি অনেক কিছু ট্রাই করেছেন? এবার বেছে নিন আসল সমাধান।</p> -->
-      <p class="narr hero-big">সোরিয়াসিস, খুশকি ও ফাংগাল ইনফেকশন
-দূর করতে স্ক্যাল্প কেয়ার কম্বো।</p>
-      <!-- <h1>সোরিয়াসিস, খুশকি ও ফাংগাল ইনফেকশন <span>দূর করতে <span class="hl">স্ক্যাল্প কেয়ার কম্বো।</span></span></h1> -->
-    </div>
-    <a href="#order" class="btn-cta" data-order-cta="hero">এখনই অর্ডার করুন {!! $arrow !!}</a>
-  </div>
-</section>
+@include('landing.hero')
 
 {{-- ── Symptoms ──────────────────────────────────────────────── --}}
 <section data-section="symptoms" class="sec">
@@ -165,7 +144,7 @@
       @foreach($symptoms as [$file, $label])
       <figure class="sym">
         <button type="button" class="shot" data-lb="{{ asset('images/hh/'.$file) }}" data-lb-cap="{{ $label }}" aria-label="{{ $label }} বড় করে দেখুন">
-          <img src="{{ asset('images/hh/'.$file) }}" alt="{{ $label }}" width="300" height="300" loading="lazy" decoding="async">
+          <img src="{{ asset('images/hh/'.$file) }}" srcset="{{ small_srcset(asset('images/hh/'.$file), 480) }}" sizes="(min-width: 1120px) 259px, (min-width: 900px) 24vw, 46vw" alt="{{ $label }}" width="300" height="300" loading="lazy" decoding="async">
         </button>
         <figcaption>{{ $label }}</figcaption>
       </figure>
@@ -181,7 +160,7 @@
     <div class="sol">
       <div class="prod-card">
         <button type="button" class="shot" data-lb="{{ $img }}" data-lb-cap="Scalp Care Combo" aria-label="ছবি বড় করে দেখুন">
-          <img src="{{ $img }}" alt="{{ $product->name }}" width="800" height="800" loading="lazy" decoding="async">
+          <img src="{{ $img }}" @if($comboWidth) srcset="{{ small_srcset($img, $comboWidth) }}" sizes="(min-width: 900px) 440px, calc(100vw - 66px)" @endif alt="{{ $product->name }}" width="800" height="800" loading="lazy" decoding="async">
         </button>
       </div>
       <div>
@@ -205,7 +184,7 @@
     <div class="vgrid">
       @foreach($yt as $id)
       <button type="button" class="yt" data-yt="{{ $id }}" data-title="রিভিউ ভিডিও {{ $loop->iteration }}" aria-label="রিভিউ ভিডিও চালু করুন">
-        <img src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+        <img src="{{ $ytLocal($id, 480) ?: 'https://i.ytimg.com/vi/'.$id.'/hqdefault.jpg' }}" alt="" width="480" height="360" loading="lazy" decoding="async">
         <span class="play" aria-hidden="true"></span>
       </button>
       @endforeach
@@ -223,7 +202,7 @@
     <div class="hscroll" data-lb-group="reviews">
       @foreach($reviews as $src)
       <button type="button" class="shot" data-lb="{{ $src }}" data-lb-cap="গ্রাহকের রিভিউ" aria-label="রিভিউ {{ $loop->iteration }} বড় করে দেখুন">
-        <img src="{{ $src }}" alt="গ্রাহকের রিভিউ {{ $loop->iteration }}" loading="lazy" decoding="async" width="320" height="560">
+        <img src="{{ $src }}" @if($set = small_srcset($src, 560)) srcset="{{ $set }}" sizes="(min-width: 900px) 240px, 210px" @endif alt="গ্রাহকের রিভিউ {{ $loop->iteration }}" loading="lazy" decoding="async" width="320" height="560">
       </button>
       @endforeach
     </div>
@@ -241,7 +220,7 @@
       <p class="sub">আমাদের স্ক্যাল্প কেয়ার কম্বো পণ্যটি বাংলাদেশের শীর্ষস্থানীয় সরকারি প্রতিষ্ঠান দ্বারা পরীক্ষিত এবং অনুমোদিত।</p>
     </header>
     <div class="auth-row">
-      <div class="auth-seal"><span class="medal lg"><span><img src="{{ $bcsir }}" alt="BCSIR logo" width="60" height="60" loading="lazy"></span></span><b>BCSIR</b><small>ল্যাবে পরীক্ষিত</small></div>
+      <div class="auth-seal"><span class="medal lg"><span><img src="{{ $bcsir }}" srcset="{{ small_srcset($bcsir, 240) }}" sizes="92px" alt="BCSIR logo" width="60" height="60" loading="lazy"></span></span><b>BCSIR</b><small>ল্যাবে পরীক্ষিত</small></div>
       <div class="auth-seal"><span class="medal lg"><span><img src="{{ $bsti }}" alt="BSTI logo" width="60" height="42" loading="lazy"></span></span><b>BSTI</b><small>লাইসেন্সপ্রাপ্ত</small></div>
     </div>
     <div class="certs" data-lb-group="certs">

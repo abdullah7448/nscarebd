@@ -650,3 +650,14 @@ body{color:#1F2937}
 @keyframes btnFlash{0%{transform:translateX(-200%) skewX(-20deg)}45%,100%{transform:translateX(450%) skewX(-20deg)}}
 .place:disabled::after{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){.btn-cta::after,.so-btn::after,.place::after,.nav-cta::after{animation:none;opacity:0}}
+
+/* ══ Readable contrast (WCAG AA / PageSpeed Accessibility) ══
+   On light backgrounds the yellow #EAB308 is too pale to read: big headings use a deep gold, small text a slightly darker one.
+   The dark green section keeps the bright yellow. */
+.hl{color:#B07800}
+.ht-h .hl{color:#B07800}
+.ht-sub .hl,.refund .hl{color:#966200}
+.sec.dark .hl{color:#FACC15}
+.eyebrow{color:var(--green-d)}
+.pkg-head p{color:#fff}
+.c-msg{background:#0068D6}.contact .c-wa{background:#0B7A3E}
