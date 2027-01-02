@@ -121,9 +121,9 @@
 @section('body')
 <header class="nav">
   <div class="wrap">
-    <a class="nav-brand" href="{{ url('/') }}" aria-label="Hedaaya">
+    <a class="nav-brand" href="{{ url('/') }}" aria-label="Natural Scalp Care by Hedaaya">
       <img src="{{ $logo }}" alt="" width="46" height="44">
-      <span>HEDAAYA</span>
+      <span class="nb"><b>Natural Scalp Care</b><i>by Hedaaya</i></span>
     </a>
     <a href="#order" class="nav-cta" data-order-cta="header">অর্ডার করুন</a>
   </div>
